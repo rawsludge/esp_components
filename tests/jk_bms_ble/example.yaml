@@ -1,0 +1,87 @@
+esphome:
+  name: jk-bms
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components: [jk_bms_ble]
+
+logger:
+api:
+wifi:
+  ssid: "your-ssid"
+  password: "your-password"
+
+esp32_ble_tracker:
+
+ble_client:
+  - mac_address: "C8:47:80:7A:95:63"  # MAC address of your BMS
+    id: jk_client
+
+jk_bms_ble:
+  - ble_client_id: jk_client
+    id: bms0
+    update_interval: 5s
+
+sensor:
+  - platform: jk_bms_ble
+    total_voltage: {name: "Total voltage"}
+    current: {name: "Current"}
+    power: {name: "Power"}
+    charging_power: {name: "Charging power"}
+    discharging_power: {name: "Discharging power"}
+    state_of_charge: {name: "State of charge"}
+    state_of_health: {name: "State of health"}
+    capacity_remaining: {name: "Capacity remaining"}
+    full_charge_capacity: {name: "Full charge capacity"}
+    charging_cycles: {name: "Charging cycles"}
+    total_charging_cycle_capacity: {name: "Total charging cycle capacity"}
+    total_runtime: {name: "Total runtime"}
+    min_cell_voltage: {name: "Min cell voltage"}
+    max_cell_voltage: {name: "Max cell voltage"}
+    min_voltage_cell: {name: "Min voltage cell"}
+    max_voltage_cell: {name: "Max voltage cell"}
+    delta_cell_voltage: {name: "Delta cell voltage"}
+    average_cell_voltage: {name: "Average cell voltage"}
+    mosfet_temperature: {name: "MOSFET temperature"}
+    temperature_1: {name: "Temperature 1"}
+    temperature_2: {name: "Temperature 2"}
+    temperature_3: {name: "Temperature 3"}
+    temperature_4: {name: "Temperature 4"}
+    temperature_5: {name: "Temperature 5"}
+    balancing_current: {name: "Balancing current"}
+    heating_current: {name: "Heating current"}
+    cell_voltage_1: {name: "Cell voltage 1"}
+    cell_voltage_2: {name: "Cell voltage 2"}
+    cell_voltage_3: {name: "Cell voltage 3"}
+    cell_voltage_4: {name: "Cell voltage 4"}
+    cell_resistance_1: {name: "Cell resistance 1"}
+    cell_resistance_2: {name: "Cell resistance 2"}
+    cell_resistance_3: {name: "Cell resistance 3"}
+    cell_resistance_4: {name: "Cell resistance 4"}
+
+binary_sensor:
+  - platform: jk_bms_ble
+    charging: {name: "Charging"}
+    discharging: {name: "Discharging"}
+    balancing: {name: "Balancing"}
+    precharging: {name: "Precharging"}
+    heating: {name: "Heating"}
+    charger_plugged: {name: "Charger plugged"}
+    online_status: {name: "Online status"}
+
+text_sensor:
+  - platform: jk_bms_ble
+    errors: {name: "Errors"}
+    model: {name: "Model"}
+    hardware_version: {name: "Hardware version"}
+    software_version: {name: "Software version"}
+    device_name: {name: "Device name"}
+    manufacturing_date: {name: "Manufacturing date"}
+    serial_number: {name: "Serial number"}
