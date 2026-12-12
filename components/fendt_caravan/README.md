@@ -9,7 +9,7 @@ ESPHome component for Fendt caravans with the Bluetooth control panel (the panel
 - A recent ESPHome `dev` build. The component uses recent codegen helpers (`cg.slot_counter`) that a release-channel ESPHome may not have yet.
 - Two addresses:
   - `mac_address`: the Bluetooth address of the caravan's panel.
-  - `bt_id`: the Bluetooth address of the phone that was paired with the panel through the Fendt app. The panel only accepts a session from the address it was paired with and drops the link when given any other one.
+  - `bt_id`: a fixed identifier in MAC address format that the panel expects in the session handshake. It is a static value, not something the component can discover, and it must always be set: the panel drops the link when given any other value.
 
 ## Installation
 
@@ -39,7 +39,7 @@ ble_client:
 fendt_caravan:
   id: caravan
   ble_client_id: caravan_ble
-  bt_id: "11:22:33:44:55:66"  # address of the phone paired with the panel
+  bt_id: "c0:ee:fb:90:b0:a7"  # fixed identifier the panel expects; required
   main_control_unit:
     id: caravan_mcu
   lighting_unit:
@@ -68,7 +68,7 @@ sensor:
 | Option | Required | Description |
 |---|---|---|
 | `ble_client_id` | yes | The `ble_client` connected to the panel |
-| `bt_id` | yes | Address of the phone the panel was paired with |
+| `bt_id` | yes | Fixed identifier the panel expects in the handshake (MAC address format). Always required |
 | `main_control_unit` | yes | Main control unit (temperatures, water, main switch) |
 | `lighting_unit` | yes | Lights |
 | `alde_unit` | no | Alde heating system |
@@ -184,7 +184,7 @@ climate:
 
 | Symptom | Likely cause |
 |---|---|
-| Connects, then disconnects right away | `bt_id` is not the address the panel was paired with |
+| Connects, then disconnects right away | Wrong `bt_id` value |
 | Never connects | Wrong `mac_address`, or the panel is out of range. If the Fendt app on a phone is connected, close it and try again |
 | A light does nothing | Wrong `variable_name` or `light_type` for that circuit |
 | Alde or fridge entities stay unknown | That unit is not installed, or its unit block is missing in the config |
