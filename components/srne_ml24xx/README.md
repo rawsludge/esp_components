@@ -7,7 +7,7 @@ It reads live values, daily and total statistics, faults, device information and
 ## Requirements
 
 - An ESP32 or ESP8266.
-- A serial connection to the controller's communication port, for example through a MAX3232 RS232 level shifter. The port uses 9600 baud, 8N1.
+- A MAX3232 RS232 to TTL converter between the controller's RS232 port and the ESP (see [Wiring](#wiring)). The port uses 9600 baud, 8N1.
 - An ESPHome version that has `cg.HubFunction` and the `sensor.sub_sensors` helpers: ESPHome `dev` from November 2026 or later.
 
 ## Installation
@@ -19,6 +19,30 @@ external_components:
   - source: github://rawsludge/esp_components
     components: [srne_ml24xx]
 ```
+
+## Wiring
+
+The controller's communication port uses RS232 voltage levels, which would damage the ESP if connected directly. A small MAX3232 converter module sits in between:
+
+![MAX3232 RS232 to TTL converter module](docs/max3232_module.png)
+
+The module has two sides. The TTL side connects to the ESP, the RS232 side to the controller. The arrows on the board show the data direction of each pin.
+
+```
+ SRNE controller               MAX3232 module                    ESP32
+ (RS232 port)          RS232 side        TTL side
+                                                          
+     TX  ───────────────►  RX              TX  ───────────────►  RX  (GPIO16)
+     RX  ◄───────────────  TX              RX  ◄───────────────  TX  (GPIO17)
+     GND ────────────────  GND             GND ────────────────  GND
+                                           VCC ◄───────────────  3.3V
+```
+
+- **Power:** the module's TTL side VCC is powered from the ESP's **3.3V** pin, so its TTL signals match the ESP's 3.3 V logic. Do not power it from 5V: the TTL outputs would then be 5 V, which the ESP's RX pin does not tolerate.
+- **TX/RX cross over** on both sides: the transmit pin of one device goes to the receive pin of the next.
+- **Ground** must be shared between all three devices.
+- The GPIO pins are the ones used in the configuration example below (`tx_pin: GPIO17`, `rx_pin: GPIO16`); any free pins work if the `uart:` block is changed to match.
+- The pinout of the controller's RS232 connector differs between models; check the controller's manual for which pins carry TX, RX and GND.
 
 ## Configuration
 
@@ -226,7 +250,7 @@ button:
 
 | Log message | Meaning |
 |---|---|
-| No response, or values stay unknown | Check the wiring (TX and RX swapped?), the RS232 level shifter, the baud rate and the Modbus `address`. |
+| No response, or values stay unknown | Check the wiring (TX and RX swapped on either side of the MAX3232?), that the module's VCC gets 3.3 V, the shared ground, the baud rate and the Modbus `address`. |
 | `Could not queue the read of 0x...` | The Modbus queue is full; increase `update_interval` or list fewer `history` days. |
 | `Writing 0x... to 0x... failed with exception 0x..` | The controller refused the setting, usually because the value is out of range for the battery type or model. |
 
